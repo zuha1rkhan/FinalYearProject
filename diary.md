@@ -1,0 +1,1 @@
+16/10/24 I am currently working on the random number generator that will create the unique session codes for students to input when attending a lecutre. i am using https://www.calculatorsoup.com/calculators/statistics/random-number-generator.php as a reference to help me create my generator.
