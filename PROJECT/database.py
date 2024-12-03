@@ -27,6 +27,27 @@ class AttendanceDatabase:
                 FOREIGN KEY (student_id) REFERENCES students (student_id)
             )
         ''')
+        self.cursor.execute('''
+            CREATE TABLE IF NOT EXISTS subjects (
+                subject_id INTEGER PRIMARY KEY,
+                subject_name TEXT NOT NULL
+            )
+        ''')
+        self.cursor.execute('''
+            CREATE TABLE IF NOT EXISTS lecturers (
+                lecturer_id INTEGER PRIMARY KEY,
+                lecturer_name TEXT NOT NULL
+            )
+        ''')
+        self.cursor.execute('''
+            CREATE TABLE IF NOT EXISTS lecture_codes (
+                code TEXT PRIMARY KEY,
+                subject_id INTEGER,
+                lecturer_id INTEGER,
+                FOREIGN KEY (subject_id) REFERENCES subjects (subject_id),
+                FOREIGN KEY (lecturer_id) REFERENCES lecturers (lecturer_id)
+            )
+        ''')
         self.connection.commit()
 
     def authenticate_user(self):
@@ -79,6 +100,37 @@ class AttendanceDatabase:
         else:
             print("No attendance records found.")
 
+    def add_subject(self):
+        subject_id = int(input("Enter subject ID: "))
+        subject_name = input("Enter subject name: ")
+        try:
+            self.cursor.execute('INSERT INTO subjects (subject_id, subject_name) VALUES (?, ?)', (subject_id, subject_name))
+            self.connection.commit()
+            print(f"Subject {subject_name} added successfully!")
+        except sqlite3.IntegrityError:
+            print(f"Subject with ID {subject_id} already exists.")
+
+    def add_lecturer(self):
+        lecturer_id = int(input("Enter lecturer ID: "))
+        lecturer_name = input("Enter lecturer name: ")
+        try:
+            self.cursor.execute('INSERT INTO lecturers (lecturer_id, lecturer_name) VALUES (?, ?)', (lecturer_id, lecturer_name))
+            self.connection.commit()
+            print(f"Lecturer {lecturer_name} added successfully!")
+        except sqlite3.IntegrityError:
+            print(f"Lecturer with ID {lecturer_id} already exists.")
+
+    def add_lecture_code(self):
+        code = input("Enter lecture code: ")
+        subject_id = int(input("Enter subject ID for the lecture: "))
+        lecturer_id = int(input("Enter lecturer ID for the lecture: "))
+        try:
+            self.cursor.execute('INSERT INTO lecture_codes (code, subject_id, lecturer_id) VALUES (?, ?, ?)', (code, subject_id, lecturer_id))
+            self.connection.commit()
+            print(f"Lecture code {code} added successfully!")
+        except sqlite3.IntegrityError:
+            print(f"Lecture code {code} already exists.")
+
     def close(self):
         if self.connection:
             self.connection.close()
@@ -94,7 +146,10 @@ if __name__ == "__main__":
         print("2. Record Attendance")
         print("3. View Students")
         print("4. View Attendance")
-        print("5. Exit")
+        print("5. Add Subject")
+        print("6. Add Lecturer")
+        print("7. Add Lecture Code")
+        print("8. Exit")
         
         choice = input("Enter your choice: ")
         if choice == '1':
@@ -106,6 +161,12 @@ if __name__ == "__main__":
         elif choice == '4':
             db.view_attendance()
         elif choice == '5':
+            db.add_subject()
+        elif choice == '6':
+            db.add_lecturer()
+        elif choice == '7':
+            db.add_lecture_code()
+        elif choice == '8':
             db.close()
             print("Goodbye!")
             break
