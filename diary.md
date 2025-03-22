@@ -6,3 +6,11 @@ week 2 i have researched what systems i will be using to create my system. i wil
 03/12/2024 a login for the backend database where lecturers can edit the attendance or details of students now has a username and password login added to it. this is a layer of security i have added to help keep the system secure as confidential information such as student ID numbers are stored in this system.
 03/12/2024 there was an issue on my end when it came time to commit my work. hence not commits during the month of november. this has been fixed now and all commits will be submitted at the time i intended.
 03/12/2024 the database has been improved to also include a Subjects/Courses Table to track which lecture codes belong to which course and a lecturer table to track which lecturer is conducting a session.
+13/01/2025 as discussed with my supervisor, i am currently looking for a replacement for Flask. i have looked into several options and i am currently testing to see if FastAPI runs on my system.
+24/01/2025 FastAPI works on my system. i am currently in the process of making basic webpages forboth students and lecturers.
+03/02/2025 as discussed in my supervisor meeting today, i will be working on the webpage side of my project. i will also be getting some tests working for my project.
+5/02/2025 i have discussed with two visually impared students about the design choice of my webpages. based on their responses, the webpages designs i finalise will be completed.
+15/02/2025 i have been researching based on colour-blind and visualy impared user feedback on what i should make my webpages look like.
+26/02/2025 i am currently working on designing my webpages for the students and lecturers.
+03/03/2025 as per my meeting with my supervisor today, i will start to work on getting all components working for my project.
+05/03/2025 i have started to write my end of term report. currently a model structure has been made for it.
