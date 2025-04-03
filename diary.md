@@ -14,3 +14,8 @@ week 2 i have researched what systems i will be using to create my system. i wil
 26/02/2025 i am currently working on designing my webpages for the students and lecturers.
 03/03/2025 as per my meeting with my supervisor today, i will start to work on getting all components working for my project.
 05/03/2025 i have started to write my end of term report. currently a model structure has been made for it.
+20/03/2025 i have started a draft for my End of term report for the final year project. i am also currently working on fixing the lecturer webpage for the attendance system.
+24/03/2025 i have started researching for relevant material for my final report
+27/03/2025 after a meeting with my supervisor, i am now focusing mainly on getting a draft completed for him to review next week
+01/04/2025 i am currently writing about proffesional issues i had with the project, through feedback recieved by my peers that have visual disabilities i will be discussing their concerns with the systems inclusivity in my report.
+03/04/2025 i have completely restructed the database and webpages, html files have also been edited and are working.
