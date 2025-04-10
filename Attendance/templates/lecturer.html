@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>Lecturer Portal</title>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        margin: 2rem;
+      }
+      form {
+        margin-bottom: 2rem;
+      }
+      label {
+        display: inline-block;
+        width: 120px;
+      }
+      input {
+        padding: 0.3rem;
+        margin-bottom: 0.5rem;
+      }
+      button {
+        padding: 0.5rem 1rem;
+      }
+      .result {
+        margin-top: 1rem;
+        padding: 0.5rem;
+        border: 1px solid #ccc;
+        background-color: #eef;
+      }
+      .error {
+        color: red;
+        font-weight: bold;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Lecturer Portal</h1>
+
+    <!-- LECTURER LOGIN FORM -->
+    <h2>Login</h2>
+    <!-- We remove the default action and method attributes so that JavaScript can handle submission -->
+    <form id="login-form">
+      <label>Username:</label>
+      <input type="text" id="username" name="username" required />
+      <br /><br />
+      
+      <label>Password:</label>
+      <input type="password" id="password" name="password" required />
+      <br /><br />
+      
+      <button type="submit">Login as Lecturer</button>
+    </form>
+    <!-- Container to display login result -->
+    <div id="login-result" class="result"></div>
+
+    <hr />
+
+    <!-- GENERATE CODE FORM -->
+    <h2>Generate Attendance Code</h2>
+    <form id="generate-code-form">
+      <button type="submit">Generate New Code</button>
+    </form>
+    <!-- Container for generated code result -->
+    <div id="code-result" class="result"></div>
+
+    <hr />
+
+    <!-- VIEW ATTENDANCE RECORDS FORM -->
+    <h2>View Attendance Records</h2>
+    <form id="view-records-form">
+      <button type="submit">View Records</button>
+    </form>
+    <!-- Container for attendance records -->
+    <div id="records-result" class="result"></div>
+
+    <!-- Container for displaying error messages -->
+    <div id="error-message" class="error"></div>
+
+    <script>
+      // ============================
+      // Lecturer Login Form Handling
+      // ============================
+      document.getElementById("login-form").addEventListener("submit", async function(event) {
+        event.preventDefault(); // Prevent the default form submission behavior
+
+        // Clear any previous results or error messages
+        document.getElementById("login-result").textContent = "";
+        document.getElementById("error-message").textContent = "";
+
+        // Retrieve username and password values from the form
+        const username = document.getElementById("username").value;
+        const password = document.getElementById("password").value;
+
+        try {
+          // Send a POST request to /auth/login with a JSON payload
+          const response = await fetch("/auth/login", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ username: username, password: password })
+          });
+
+          // If the response is not OK, throw an error to be caught in the catch block
+          if (!response.ok) {
+            const errorData = await response.json();
+            throw new Error(errorData.detail || "Login failed");
+          }
+
+          // Parse the JSON response
+          const data = await response.json();
+          // Display the login result (e.g., user info)
+          document.getElementById("login-result").textContent = "Login successful: " + JSON.stringify(data);
+        } catch (error) {
+          // Display any error messages
+          document.getElementById("error-message").textContent = "Error: " + error.message;
+        }
+      });
+
+      // ===============================
+      // Generate Attendance Code Handling
+      // ===============================
+      document.getElementById("generate-code-form").addEventListener("submit", async function(event) {
+        event.preventDefault(); // Prevent default form submission
+
+        // Clear previous messages
+        document.getElementById("code-result").textContent = "";
+        document.getElementById("error-message").textContent = "";
+
+        try {
+          // Send a POST request to /lecturer/generate-code (no body needed)
+          const response = await fetch("/lecturer/generate-code", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" }
+          });
+
+          if (!response.ok) {
+            const errorData = await response.json();
+            throw new Error(errorData.detail || "Failed to generate code");
+          }
+
+          const data = await response.json();
+          // Display the generated code (data.code)
+          document.getElementById("code-result").textContent = "New Code: " + data.code;
+        } catch (error) {
+          document.getElementById("error-message").textContent = "Error: " + error.message;
+        }
+      });
+
+      // ==================================
+      // View Attendance Records Handling
+      // ==================================
+      document.getElementById("view-records-form").addEventListener("submit", async function(event) {
+        event.preventDefault(); // Prevent default form submission
+
+        // Clear previous messages
+        document.getElementById("records-result").textContent = "";
+        document.getElementById("error-message").textContent = "";
+
+        try {
+          // Send a GET request to /lecturer/records
+          const response = await fetch("/lecturer/records", {
+            method: "GET",
+            headers: { "Content-Type": "application/json" }
+          });
+
+          if (!response.ok) {
+            const errorData = await response.json();
+            throw new Error(errorData.detail || "Failed to view records");
+          }
+
+          const data = await response.json();
+          // Display the attendance records; format as desired
+          document.getElementById("records-result").textContent = "Attendance Records: " + JSON.stringify(data);
+        } catch (error) {
+          document.getElementById("error-message").textContent = "Error: " + error.message;
+        }
+      });
+    </script>
+  </body>
+</html>

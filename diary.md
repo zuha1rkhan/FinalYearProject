@@ -19,3 +19,10 @@ week 2 i have researched what systems i will be using to create my system. i wil
 27/03/2025 after a meeting with my supervisor, i am now focusing mainly on getting a draft completed for him to review next week
 01/04/2025 i am currently writing about proffesional issues i had with the project, through feedback recieved by my peers that have visual disabilities i will be discussing their concerns with the systems inclusivity in my report.
 03/04/2025 i have completely restructed the database and webpages, html files have also been edited and are working.
+04/04/2025 due to errors occuring on the websites, I switched from FastAPI to PostGresSQL. Lecturer and Student Webpages developed, base features implemented.
+05/04/2025 specific logins made for lecturers and students, student attendance logging is working and stored in database
+06/04/2025 number generator improved for more varied results
+07/04/2025 lecturer webpage improved to show the class database
+08/04/2025 Went back and added more detailed comments to sections of my project
+09/04/2025 Website structure improved for visual and simplicity reasons. 
+10/04/2025 Made database more secure by adding login protection.
