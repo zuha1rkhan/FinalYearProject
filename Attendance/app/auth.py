@@ -1,6 +1,6 @@
 from fastapi import APIRouter, HTTPException, Depends, Response, status
 from typing import Generator
-
+from fastapi import Cookie, Depends
 # Import Session from SQLAlchemy ORM to interact with the database.
 from sqlalchemy.orm import Session
 
@@ -76,8 +76,27 @@ def login(
         key="user_id", 
         value=str(user.id),
         httponly=True,     # Cookie cannot be accessed via JavaScript.
-        max_age=3600       # Cookie expires in 3600 seconds (1 hour).
+        secure=True,        # only over HTTPS
+        samesite="lax",     # basic CSRF defense
+        max_age=3600,       # Cookie expires in 3600 seconds (1 hour).
+        path="/",
     )
 
     # Return the user information using the UserOut schema.
     return user
+
+def get_current_user(
+) -> User:
+    if not user_id:
+        raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Not authenticated")
+    user = db.query(User).get(int(user_id))
+    if not user:
+        raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Invalid session")
+    return user
+
+def lecturer_required(
+    current_user: User = Depends(get_current_user)
+) -> User:
+    if current_user.role != "lecturer":
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "Lecturer access only")
+    return current_user

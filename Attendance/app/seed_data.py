@@ -1,80 +1,78 @@
 # seed_data.py
-"""
-This script seeds the PostgreSQL database with dummy data for the Student Attendance System.
-It creates sample lecturer and student users, generates a dummy attendance code for the lecturer,
-and creates an attendance record for the student using that code.
-"""
-
+import random, bcrypt
 from datetime import datetime, timedelta
-import random
-import bcrypt
+from app.database import SessionLocal
+from app.models import User, LectureCode
 
-from .database import SessionLocal
-from .models import User, LectureCode, Attendance
+FAKE_NAMES = [
+    "Alice Johnson", "Bob Smith", "Carla Brown", "David Wilson", "Eva Davis",
+    "Frank Miller", "Grace Lee", "Hank Taylor", "Ivy Anderson", "Jack Thomas",
+    "Karen White", "Liam Harris", "Mona Clark", "Nathan Lewis", "Olivia Hall",
+    "Paul Young", "Queenie Adams", "Ryan Scott", "Sophie Green", "Tommy Baker",
+    "Uma Robinson", "Victor Allen", "Wendy Martinez", "Xander Phillips", "Yara James",
+    "Zane Turner", "Abby Campbell", "Blake Mitchell", "Chloe Parker", "Dylan Roberts",
+    "Elena Collins", "Finn Edwards", "Gina Stewart", "Harvey Morris", "Isla Rogers",
+    "Jasper Cook", "Kylie Morgan", "Leo Reed", "Maya Kelly", "Noah Cox",
+    "Opal Simmons", "Preston Ward", "Quinn Peterson", "Riley Hughes", "Stella Price",
+    "Trent Bell", "Ursula Bennett", "Vera Foster", "Wyatt Graham", "Zoe Bryant"
+]
 
-# Utility function to hash a plain password using bcrypt
-def hash_password(plain_password: str) -> str:
-    """
-    Hash the plain text password using bcrypt.
-    Returns the hashed password as a string.
-    """
-    hashed = bcrypt.hashpw(plain_password.encode("utf-8"), bcrypt.gensalt())
-    return hashed.decode("utf-8")
 
-def seed():
-    # Create a new database session
+def hash_password(pwd: str) -> str:
+    return bcrypt.hashpw(pwd.encode(), bcrypt.gensalt()).decode()
+
+def seed(n_students: int = 50):
     session = SessionLocal()
     try:
-        # --- Create Dummy Users ---
-        # Create a lecturer user
+        # — create lecturer —
         lecturer = User(
             username="lecturer1",
-            password_hash=hash_password("lecturerpass"),  # Replace with your desired password
+            full_name="Dr. Emma Lecturer",
+            password_hash=hash_password("lecturerpass"),
             role="lecturer"
         )
-        # Create a student user
-        student = User(
-            username="student1",
-            password_hash=hash_password("studentpass"),  # Replace with your desired password
-            role="student"
-        )
-        # Add both users to the session and commit
-        session.add_all([lecturer, student])
+        session.add(lecturer)
         session.commit()
-        # Refresh to load generated IDs
         session.refresh(lecturer)
-        session.refresh(student)
 
-        # --- Create Dummy Lecture Code ---
+        # — create N students —
+        students = []
+        for i in range(n_students):
+            name = FAKE_NAMES[i % len(FAKE_NAMES)]
+            stud_num = f"S{10000 + i}"    # e.g. S10000, S10001, …
+            u = User(
+                username=f"student{i+1}",
+                full_name=name,
+                student_number=stud_num,
+                password_hash=hash_password("studentpass"),
+                role="student"
+            )
+            students.append(u)
+        session.add_all(students)
+        session.commit()
+
+        # — (optionally) seed one active code for them all —
         now = datetime.utcnow()
-        # Generate a random 6-digit code
         code = str(random.randint(100000, 999999))
         lecture_code = LectureCode(
             code=code,
             created_at=now,
-            expires_at=now + timedelta(minutes=5),  # Expires in 5 minutes
+            expires_at=now + timedelta(minutes=5),
             lecturer_id=lecturer.id
         )
         session.add(lecture_code)
         session.commit()
         session.refresh(lecture_code)
 
-        # --- Create Dummy Attendance Record ---
-        # Assume the student submits the attendance using the generated code
-        attendance = Attendance(
-            student_id=student.id,
-            lecture_code_id=lecture_code.id,
-            timestamp=datetime.utcnow()
-        )
-        session.add(attendance)
-        session.commit()
+        print(f"👉 Lecturer created: {lecturer.full_name} (username={lecturer.username})")
+        print(f"👉 {n_students} students created; all use password “studentpass”")
+        print(f"👉 Active code = {lecture_code.code} (expires at {lecture_code.expires_at})")
 
-        print("Dummy data seeded successfully!")
     except Exception as e:
         session.rollback()
-        print("Error seeding data:", e)
+        print("Error seeding:", e)
     finally:
         session.close()
 
 if __name__ == "__main__":
-    seed()
+    seed(50)

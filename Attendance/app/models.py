@@ -1,8 +1,9 @@
 from sqlalchemy import String, Integer, ForeignKey, DateTime
 from sqlalchemy.orm import Mapped, mapped_column, relationship
+from sqlalchemy import UniqueConstraint
 from datetime import datetime
 from .database import Base
-from typing import List
+from typing import List, Optional
 
 # Create a user table which will store all students and lecturers
 class User(Base):
@@ -17,13 +18,17 @@ class User(Base):
     # Password will be stored as a hashed string
     password_hash: Mapped[str] = mapped_column(String, nullable=False)
 
+
+    full_name: Mapped[Optional[str]] = mapped_column(String(100), nullable=True)
+    student_number: Mapped[Optional[str]] = mapped_column(String(20), unique=True, nullable=True)
+
     # 'student' or 'lecturer', max 10 characters in the string
     role: Mapped[str] = mapped_column(String(10))
 
-    # If the user is a student → all their attendance submissions
+    # If the user is a student - all their attendance submissions
     attendance_records: Mapped[List["Attendance"]] = relationship(back_populates="student", cascade="all, delete")
 
-    # If the user is a lecturer → all their generated codes
+    # If the user is a lecturer - all their generated codes
     lecture_codes: Mapped[List["LectureCode"]] = relationship(back_populates="lecturer", cascade="all, delete")
 
 
@@ -47,6 +52,12 @@ class LectureCode(Base):
 # Attendance table - records which student submitted which code
 class Attendance(Base):
     __tablename__ = "attendance"
+
+
+    # Enforcing a "no replay" at the DB layer
+    __table_args__ = (
+        UniqueConstraint("student_id", "lecture_code_id", name="uq_student_code"),
+    )
 
     id: Mapped[int] = mapped_column(primary_key=True)
 

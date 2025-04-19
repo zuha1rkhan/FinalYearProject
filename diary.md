@@ -26,3 +26,8 @@ week 2 i have researched what systems i will be using to create my system. i wil
 08/04/2025 Went back and added more detailed comments to sections of my project
 09/04/2025 Website structure improved for visual and simplicity reasons. 
 10/04/2025 Made database more secure by adding login protection.
+12/04/2025 Improvements to the colour scheme of the webpages have been made to incorperate RHUL colours.
+13/04/2025 webpage design has been improved to have bigger buttons and a more clean layout.
+14/04/2025 the timer function is being tested to find an optimal time for the final version.
+16/04/2025 The website has been made more user friendly for visualy impared individuals through bigger fonts.
+19/04/2025 final layout of the webpages for both students and lecturers have been finalised.

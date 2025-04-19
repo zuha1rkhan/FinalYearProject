@@ -1,135 +1,336 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
   <head>
     <meta charset="utf-8" />
     <title>Lecturer Portal</title>
+    <!-- Bootstrap 5 CSS from CDN -->
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <!-- Terms Modal -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
     <style>
+      :root {
+          --brand-orange: #eb651e;
+          --brand-orange-dark: #dd7700;
+      }
+
+      .navbar-dark .navbar-brand,
+      .btn-success, .btn-info, .btn-secondary, .btn-primary {
+        background-color: var(--brand-orange) !important;
+        border-color: var(--brand-orange-dark) !important;
+      }
+      .navbar-dark {
+        background-color: var(--brand-orange) !important;
+      }
+      .alert-warning, .alert-info, .alert-success, .alert-light {
+        background-color: white !important;
+        border-color: var(--brand-orange) !important;
+        color: var(--brand-orange-dark) !important;
+      }
+      .card {
+        border-color: var(--brand-orange) !important;
+      }
+      .card-header {
+        background-color: var(--brand-orange) !important;
+        color: white !important;
+      }
+
+      html, body {
+        font-size: 1.125rem;        /* ~18px base */
+      }
+      .card, .modal-content {
+        font-size: 1.05rem;         /* ~17px inside components */
+      }
+      button, label, input, p, h5, h6 {
+        font-size: 1rem;            /* slightly larger form text */
+      }
+
       body {
-        font-family: Arial, sans-serif;
         margin: 2rem;
       }
-      form {
+      .card {
         margin-bottom: 2rem;
       }
-      label {
-        display: inline-block;
-        width: 120px;
-      }
-      input {
-        padding: 0.3rem;
-        margin-bottom: 0.5rem;
-      }
-      button {
-        padding: 0.5rem 1rem;
-      }
-      .result {
-        margin-top: 1rem;
-        padding: 0.5rem;
-        border: 1px solid #ccc;
-        background-color: #eef;
-      }
-      .error {
+      /* Modal body error style */
+      #errorModal .modal-body {
         color: red;
         font-weight: bold;
       }
     </style>
   </head>
   <body>
-    <h1>Lecturer Portal</h1>
 
-    <!-- LECTURER LOGIN FORM -->
-    <h2>Login</h2>
-    <!-- We remove the default action and method attributes so that JavaScript can handle submission -->
-    <form id="login-form">
-      <label>Username:</label>
-      <input type="text" id="username" name="username" required />
-      <br /><br />
-      
-      <label>Password:</label>
-      <input type="password" id="password" name="password" required />
-      <br /><br />
-      
-      <button type="submit">Login as Lecturer</button>
-    </form>
-    <!-- Container to display login result -->
-    <div id="login-result" class="result"></div>
+    <!-- T&Cs Modal -->
+     <!-- Terms & Conditions Modal -->
+    <div class="modal fade" id="tcModal" tabindex="-1" aria-labelledby="tcModalLabel" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title" id="tcModalLabel">Terms & Conditions</h5>
+          </div>
+          <div class="modal-body">
+            <p>Please agree to our Terms & Conditions to continue.</p>
+          </div>
+          <div class="modal-footer">
+            <button id="tcAgreeBtn" type="button" class="btn btn-primary">I Agree</button>
+          </div>
+        </div>
+      </div>
+    </div>
 
-    <hr />
 
-    <!-- GENERATE CODE FORM -->
-    <h2>Generate Attendance Code</h2>
-    <form id="generate-code-form">
-      <button type="submit">Generate New Code</button>
-    </form>
-    <!-- Container for generated code result -->
-    <div id="code-result" class="result"></div>
 
-    <hr />
+    <!-- Navigation Bar -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary mb-4">
+      <div class="container-fluid">
+        <a class="navbar-brand" href="#">Lecturer Portal</a>
+      </div>
+    </nav>
 
-    <!-- VIEW ATTENDANCE RECORDS FORM -->
-    <h2>View Attendance Records</h2>
-    <form id="view-records-form">
-      <button type="submit">View Records</button>
-    </form>
-    <!-- Container for attendance records -->
-    <div id="records-result" class="result"></div>
+    <div class="container">
+      <!-- Lecturer Login Card -->
+      <div class="card">
+        <div class="card-header">
+          Lecturer Login
+        </div>
+        <div class="card-body">
+          <form id="login-form">
+            <div class="mb-3">
+              <label for="username" class="form-label">Username:</label>
+              <input
+                type="text"
+                class="form-control"
+                id="username"
+                name="username"
+                required
+              />
+            </div>
+            <div class="mb-3">
+              <label for="password" class="form-label">Password:</label>
+              <input
+                type="password"
+                class="form-control"
+                id="password"
+                name="password"
+                required
+              />
+            </div>
+            <button type="submit" class="btn btn-primary">
+              Login as Lecturer
+            </button>
+          </form>
+          <!-- Result alert placeholder -->
+          <div id="login-result" class="alert alert-success mt-3 d-none"></div>
+        </div>
+      </div>
 
-    <!-- Container for displaying error messages -->
-    <div id="error-message" class="error"></div>
+      <!-- Generate Code Card -->
+      <div class="card">
+        <div class="card-header">
+          Generate Attendance Code
+        </div>
+        <div class="card-body">
+          <form id="generate-code-form">
+            <button type="submit" class="btn btn-success">Generate New Code</button>
+          </form>
+          <!-- Result alert placeholder -->
+          <div id="code-result" class="alert alert-info mt-3 d-none"></div>
+        </div>
+      </div>
+
+      <!-- View Attendance Records Card -->
+      <div class="card">
+        <div class="card-header">
+          View Attendance Records
+        </div>
+        <div class="card-body">
+          <form id="view-records-form">
+            <button type="submit" class="btn btn-secondary">View Records</button>
+          </form>
+          <!-- Result alert placeholder -->
+          <div id="records-result" class="alert alert-light mt-3 d-none"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Error Modal -->
+    <div
+      class="modal fade"
+      id="errorModal"
+      tabindex="-1"
+      aria-labelledby="errorModalLabel"
+      aria-hidden="true"
+    >
+      <div class="modal-dialog">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title" id="errorModalLabel">Error</h5>
+            <button
+              type="button"
+              class="btn-close"
+              data-bs-dismiss="modal"
+              aria-label="Close"
+            ></button>
+          </div>
+          <div class="modal-body" id="modal-error-message"></div>
+          <div class="modal-footer">
+            <button
+              type="button"
+              class="btn btn-danger"
+              data-bs-dismiss="modal"
+            >
+              Close
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+
+
+    
+    <!-- <div id="countdown" class="mt-2 text-danger"></div> -->
+
+    <div class="card mt-4">
+      <div class="card-header">Add Manual Attendance</div>
+      <div class="card-body">
+        <form id="manual-form">
+          <div class="mb-3">
+            <label for="manual-student-id" class="form-label">Student ID:</label>
+            <input
+              type="number"
+              id="manual-student-id"
+              class="form-control"
+              placeholder="Enter numeric user ID"
+              required
+            />
+          </div>
+          <button type="submit" class="btn btn-info">Add Attendance</button>
+        </form>
+        <div
+          id="manual-result"
+          class="alert alert-success mt-2 d-none"
+        ></div>
+      </div>
+    </div>
+
+
+
+
+    <!-- Bootstrap 5 JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
     <script>
-      // ============================
-      // Lecturer Login Form Handling
-      // ============================
+
+      // NEW CODE: 19/04/2025
+      document.addEventListener("DOMContentLoaded", () => {
+       // only show once per browser (per domain)
+       if (!localStorage.getItem("tcAccepted")) {
+         const tcModalEl = document.getElementById("tcModal");
+         const tcModal = new bootstrap.Modal(tcModalEl, {
+            backdrop: 'static',
+            keyboard: false
+          });
+          tcModal.show();
+
+          document.getElementById("tcAgreeBtn").addEventListener("click", () => {
+            localStorage.setItem("tcAccepted", "yes");
+            tcModal.hide();
+          });
+        }
+      });
+
+      let expiry; 
+      // after fetching data:
+      // expiry = new Date(data.expires_at);
+      // codeResult.innerHTML = `<strong>Code:</strong> ${data.code}`;
+      // startTimer();
+
+      function startTimer() {
+        const el = document.getElementById("countdown");
+        const interval = setInterval(() => {
+          const ms = expiry - new Date();
+          if (ms <= 0) {
+            el.textContent = "⏰ Code expired";
+            clearInterval(interval);
+          } else {
+            const mins = Math.floor(ms/60000), secs = Math.floor((ms%60000)/1000);
+            el.textContent = `Expires in ${mins}m ${secs}s`;
+          }
+        }, 1000);
+      }
+
+
+      // Utility to format JSON data more nicely
+      function formatJson(obj) {
+        if (Array.isArray(obj)) {
+          return obj.map((item) => formatJson(item)).join("<hr />");
+        } else if (typeof obj === "object" && obj !== null) {
+          let html = "<ul>";
+          for (let key in obj) {
+            html += `<li><strong>${key}:</strong> ${obj[key]}</li>`;
+          }
+          html += "</ul>";
+          return html;
+        } else {
+          return String(obj);
+        }
+      }
+
+      // Function to display errors in the Bootstrap modal
+      function showErrorModal(message) {
+        document.getElementById("modal-error-message").innerHTML = message;
+        var errorModal = new bootstrap.Modal(document.getElementById("errorModal"));
+        errorModal.show();
+      }
+
+      // Handle lecturer login form submission
       document.getElementById("login-form").addEventListener("submit", async function(event) {
-        event.preventDefault(); // Prevent the default form submission behavior
+        event.preventDefault();
+        const loginResult = document.getElementById("login-result");
+        loginResult.classList.add("d-none");
 
-        // Clear any previous results or error messages
-        document.getElementById("login-result").textContent = "";
-        document.getElementById("error-message").textContent = "";
-
-        // Retrieve username and password values from the form
         const username = document.getElementById("username").value;
         const password = document.getElementById("password").value;
 
         try {
-          // Send a POST request to /auth/login with a JSON payload
           const response = await fetch("/auth/login", {
             method: "POST",
+            credentials: "include",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ username: username, password: password })
+            body: JSON.stringify({ username, password })
           });
 
-          // If the response is not OK, throw an error to be caught in the catch block
           if (!response.ok) {
             const errorData = await response.json();
             throw new Error(errorData.detail || "Login failed");
           }
 
-          // Parse the JSON response
           const data = await response.json();
-          // Display the login result (e.g., user info)
-          document.getElementById("login-result").textContent = "Login successful: " + JSON.stringify(data);
+          const loginResult = document.getElementById("login-result");
+          loginResult.innerHTML = `
+            <h5>Login successful:</h5>
+            <p>Username: ${data.username}</p>
+            <p>Full name: ${data.full_name}</p>
+          `;
+          loginResult.classList.remove("d-none");
         } catch (error) {
-          // Display any error messages
-          document.getElementById("error-message").textContent = "Error: " + error.message;
+          showErrorModal("Login Error: " + error.message);
         }
       });
 
-      // ===============================
-      // Generate Attendance Code Handling
-      // ===============================
+      // Generate Attendance Code
       document.getElementById("generate-code-form").addEventListener("submit", async function(event) {
-        event.preventDefault(); // Prevent default form submission
-
-        // Clear previous messages
-        document.getElementById("code-result").textContent = "";
-        document.getElementById("error-message").textContent = "";
+        event.preventDefault();
+        const codeResult = document.getElementById("code-result");
+        codeResult.classList.add("d-none");
 
         try {
-          // Send a POST request to /lecturer/generate-code (no body needed)
           const response = await fetch("/lecturer/generate-code", {
             method: "POST",
+            credentials: "include",
             headers: { "Content-Type": "application/json" }
           });
 
@@ -139,42 +340,75 @@
           }
 
           const data = await response.json();
-          // Display the generated code (data.code)
-          document.getElementById("code-result").textContent = "New Code: " + data.code;
+          codeResult.innerHTML = "<strong>New Code:</strong> " + data.code;
+          codeResult.classList.remove("d-none");
         } catch (error) {
-          document.getElementById("error-message").textContent = "Error: " + error.message;
+          showErrorModal("Code Generation Error: " + error.message);
         }
       });
 
-      // ==================================
-      // View Attendance Records Handling
-      // ==================================
-      document.getElementById("view-records-form").addEventListener("submit", async function(event) {
-        event.preventDefault(); // Prevent default form submission
+      // View Attendance Records
+      document.getElementById("view-records-form")
+  .addEventListener("submit", async e => {
+    e.preventDefault();
+    const recordsResult = document.getElementById("records-result");
+    recordsResult.classList.add("d-none");
 
-        // Clear previous messages
-        document.getElementById("records-result").textContent = "";
-        document.getElementById("error-message").textContent = "";
+    try {
+      const res = await fetch("/lecturer/records", {
+        method: "GET",
+        credentials: "include"
+      });
+      if (!res.ok) throw await res.json();
 
-        try {
-          // Send a GET request to /lecturer/records
-          const response = await fetch("/lecturer/records", {
-            method: "GET",
-            headers: { "Content-Type": "application/json" }
+      const data = await res.json();  // this is an array of AttendanceRecordOut
+      // build HTML
+      const html = data.map(r => `
+        <div class="card mb-2">
+          <div class="card-body">
+            <h6>Record #${r.id}</h6>
+            <p>
+              <strong>${r.student_full_name}</strong>
+              (ID ${r.lecture_code_id})
+              at ${new Date(r.timestamp).toLocaleTimeString()}
+            </p>
+          </div>
+        </div>
+      `).join("");
+
+      recordsResult.innerHTML = html;
+      recordsResult.classList.remove("d-none");
+    } catch(err) {
+      alert("Failed to load records: "+(err.detail||err));
+    }
+});
+      
+    </script>
+
+    <script>
+      document
+        .getElementById("manual-form")
+        .addEventListener("submit", async (e) => {
+          e.preventDefault();
+          const id = +document.getElementById("manual-student-id").value;
+          const res = await fetch("/lecturer/manual-add", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ student_id: id }),
           });
-
-          if (!response.ok) {
-            const errorData = await response.json();
-            throw new Error(errorData.detail || "Failed to view records");
+          if (res.ok) {
+            const data = await res.json();
+            const el = document.getElementById("manual-result");
+            el.innerHTML = `
+            ✅ Added attendance for <strong>${data.student_full_name}</strong>
+            (ID ${data.student_id}) at ${new Date(data.timestamp).toLocaleTimeString()}
+          `;
+            el.classList.remove("d-none");
+          } else {
+            const err = await res.json();
+            alert("Error: " + err.detail);
           }
-
-          const data = await response.json();
-          // Display the attendance records; format as desired
-          document.getElementById("records-result").textContent = "Attendance Records: " + JSON.stringify(data);
-        } catch (error) {
-          document.getElementById("error-message").textContent = "Error: " + error.message;
-        }
-      });
+        });
     </script>
   </body>
 </html>

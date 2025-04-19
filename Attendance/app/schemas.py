@@ -1,6 +1,9 @@
 from pydantic import BaseModel, Field
+from pydantic import constr, conint
 from typing import Optional, List
 from datetime import datetime
+
+
 
 # -----------------------------
 # USER SCHEMAS
@@ -23,7 +26,10 @@ class UserLogin(BaseModel):
 # For sending user data back in responses (excluding password)
 class UserOut(UserBase):
     id: int
+    username: str
     role: str
+    full_name: Optional[str] = None
+    student_number: Optional[str] = None
 
     class Config:
         orm_mode = True  # Allows conversion from SQLAlchemy model to response
@@ -51,7 +57,7 @@ class LectureCodeOut(BaseModel):
 
 # For attendance submission
 class AttendanceCreate(BaseModel):
-    code: str  # 6-digit code submitted by student
+    code: str = Field(..., pattern=r'^\d{6}$')  # exactly 6 digits allowed
 
 
 # Attendance response
@@ -63,3 +69,7 @@ class AttendanceOut(BaseModel):
 
     class Config:
         orm_mode = True
+
+
+class ManualIn(BaseModel):
+    student_id: int = Field(..., gt=0) # only positive numbers!

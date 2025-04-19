@@ -1,8 +1,8 @@
 # Attendance/app/main_lecturer.py
 """
-Main entry point for the Lecturer Portal.
-This file creates a FastAPI app that includes the authentication and lecturer routers,
-and serves HTML pages (e.g., lecturer.html) for lecturers.
+    Main entry point for the Lecturer Portal.
+    This file creates a FastAPI app that includes the authentication and lecturer routers,
+    and serves HTML pages for lecturers.
 """
 
 from fastapi import FastAPI, Request
@@ -13,6 +13,11 @@ from app import models
 from app.routers import lecturer
 from app.auth import router as auth_router
 
+
+# NEW CODE: CORS 20/04/25 NOT NEEDED
+# from fastapi.middleware.cors import CORSMiddleware
+
+
 # Create the database tables if not already created
 models.Base.metadata.create_all(bind=engine)
 
@@ -22,6 +27,20 @@ app = FastAPI(
     description="API and UI for lecturer attendance code generation and record viewing",
     version="1.0.0",
 )
+
+# NEW CODE: CORS 20/04/25 NOT NEEDED
+# app.add_middleware(
+#   CORSMiddleware,
+#   allow_origins=["http://127.0.0.1:8000"],
+#   allow_credentials=True,
+#   allow_methods=["*"],
+#   allow_headers=["*"],
+# )
+
+
+@app.get("/ping")
+def ping():
+    return {"pong": True}
 
 # Set up Jinja2 templates using the correct relative path (one level up from app/)
 templates = Jinja2Templates(directory="templates")
@@ -34,3 +53,5 @@ app.include_router(lecturer.router, prefix="/lecturer", tags=["lecturer"])
 @app.get("/lecturer", response_class=HTMLResponse)
 def get_lecturer_portal(request: Request):
     return templates.TemplateResponse("lecturer.html", {"request": request})
+
+

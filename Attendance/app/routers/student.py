@@ -63,11 +63,11 @@ def submit_attendance(
             detail="Attendance code not found"
         )
     
-    # Check if the code is expired by comparing current time with expires_at
+   # Enforce expiry with custom student-facing message
     if datetime.utcnow() > lecture_code.expires_at:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Attendance code has expired"
+            detail="Code expired — please raise your hand and tell the lecturer your name and student ID."
         )
     
     # Create a new Attendance record
