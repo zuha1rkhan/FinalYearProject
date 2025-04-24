@@ -57,7 +57,8 @@ class LectureCodeOut(BaseModel):
 
 # For attendance submission
 class AttendanceCreate(BaseModel):
-    code: str = Field(..., pattern=r'^\d{6}$')  # exactly 6 digits allowed
+    # code: str = Field(..., pattern=r'^\d{6}$')  # exactly 6 digits allowed
+    code: str = Field(..., example="123456")
 
 
 # Attendance response

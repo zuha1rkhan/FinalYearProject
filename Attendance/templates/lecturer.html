@@ -322,30 +322,34 @@
       });
 
       // Generate Attendance Code
-      document.getElementById("generate-code-form").addEventListener("submit", async function(event) {
-        event.preventDefault();
-        const codeResult = document.getElementById("code-result");
-        codeResult.classList.add("d-none");
+      document.getElementById("generate-code-form").addEventListener("submit", async function (event) {
+      event.preventDefault();
 
-        try {
-          const response = await fetch("/lecturer/generate-code", {
-            method: "POST",
-            credentials: "include",
-            headers: { "Content-Type": "application/json" }
-          });
+      const codeResult = document.getElementById("code-result");
+      codeResult.classList.add("d-none");
 
-          if (!response.ok) {
-            const errorData = await response.json();
-            throw new Error(errorData.detail || "Failed to generate code");
-          }
-
-          const data = await response.json();
-          codeResult.innerHTML = "<strong>New Code:</strong> " + data.code;
-          codeResult.classList.remove("d-none");
-        } catch (error) {
-          showErrorModal("Code Generation Error: " + error.message);
-        }
+      // 1) fire off the request
+      const res = await fetch("/lecturer/generate-code", {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
       });
+
+      // 2) always parse the JSON body
+      const payload = await res.json();
+
+      // 3) if the status was not OK, show the error-modal with the back-end’s detail
+      if (!res.ok) {
+        const msg = payload.detail || "Failed to generate code";
+        document.getElementById("modal-error-message").innerText = msg;
+        new bootstrap.Modal(document.getElementById("errorModal")).show();
+        return;
+      }
+
+      // 4) on success, render the code
+      codeResult.innerHTML = `<strong>New Code:</strong> ${payload.code}`;
+      codeResult.classList.remove("d-none");
+    });
 
       // View Attendance Records
       document.getElementById("view-records-form")
@@ -369,7 +373,7 @@
             <h6>Record #${r.id}</h6>
             <p>
               <strong>${r.student_full_name}</strong>
-              (ID ${r.lecture_code_id})
+              (ID ${r.student_id})
               at ${new Date(r.timestamp).toLocaleTimeString()}
             </p>
           </div>
@@ -386,29 +390,32 @@
     </script>
 
     <script>
-      document
-        .getElementById("manual-form")
-        .addEventListener("submit", async (e) => {
-          e.preventDefault();
-          const id = +document.getElementById("manual-student-id").value;
+      document.getElementById("manual-form").addEventListener("submit", async e => {
+        e.preventDefault();
+        const studentId = +document.getElementById("manual-student-id").value;
+        try {
           const res = await fetch("/lecturer/manual-add", {
             method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ student_id: id }),
+            credentials: "include",
+            headers: { "Content-Type":"application/json" },
+            body: JSON.stringify({ student_id: studentId })
           });
-          if (res.ok) {
-            const data = await res.json();
-            const el = document.getElementById("manual-result");
-            el.innerHTML = `
-            ✅ Added attendance for <strong>${data.student_full_name}</strong>
-            (ID ${data.student_id}) at ${new Date(data.timestamp).toLocaleTimeString()}
+          const payload = await res.json();
+          if (!res.ok) throw payload;
+
+          const el = document.getElementById("manual-result");
+          el.innerHTML = `
+            ✅ Added attendance for <strong>${payload.student_full_name}</strong>
+            (ID ${payload.student_id}) at ${new Date(payload.timestamp).toLocaleTimeString()}
           `;
-            el.classList.remove("d-none");
-          } else {
-            const err = await res.json();
-            alert("Error: " + err.detail);
-          }
-        });
+          el.classList.remove("d-none");
+
+        } catch(err) {
+          const msg = err.detail || err.message || "Failed to add attendance";
+          document.getElementById("modal-error-message").innerText = msg;
+          new bootstrap.Modal(document.getElementById("errorModal")).show();
+        }
+      });
     </script>
   </body>
 </html>

@@ -76,7 +76,7 @@ def login(
         key="user_id", 
         value=str(user.id),
         httponly=True,     # Cookie cannot be accessed via JavaScript.
-        secure=True,        # only over HTTPS
+        secure=False,        
         samesite="lax",     # basic CSRF defense
         max_age=3600,       # Cookie expires in 3600 seconds (1 hour).
         path="/",
@@ -86,6 +86,8 @@ def login(
     return user
 
 def get_current_user(
+    user_id: str = Cookie(None),
+    db: Session = Depends(get_db)
 ) -> User:
     if not user_id:
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Not authenticated")

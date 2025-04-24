@@ -10,6 +10,10 @@ from datetime import datetime
 from typing import List
 from typing import Generator
 
+from sqlalchemy.exc import IntegrityError
+from fastapi import status
+import re
+
 # Import the SessionLocal dependency from our database module
 from app.database import SessionLocal
 
@@ -21,6 +25,7 @@ from app.models import Attendance, LectureCode
 
 # Create a new APIRouter instance for student endpoints
 router = APIRouter()
+
 
 def get_db() -> Generator[Session, None, None]:
     """
@@ -55,6 +60,9 @@ def submit_attendance(
             detail="Not authenticated"
         )
     
+    if not re.fullmatch(r'\d{6}', attendance.code):
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, "Attendance code is invalid")
+
     # Look up the lecture code using the submitted code
     lecture_code = db.query(LectureCode).filter(LectureCode.code == attendance.code).first()
     if not lecture_code:
@@ -63,6 +71,11 @@ def submit_attendance(
             detail="Attendance code not found"
         )
     
+    if not lecture_code:
+       # wrong code → 400 so students know it’s invalid
+       raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Invalid attendance code")
+
+
    # Enforce expiry with custom student-facing message
     if datetime.utcnow() > lecture_code.expires_at:
         raise HTTPException(
@@ -70,6 +83,17 @@ def submit_attendance(
             detail="Code expired — please raise your hand and tell the lecturer your name and student ID."
         )
     
+    # prevent replay / duplicate submissions
+    existing = db.query(Attendance).filter(
+        Attendance.student_id == int(user_id),
+        Attendance.lecture_code_id == lecture_code.id
+    ).first()
+    if existing:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="You have already submitted attendance for this code"
+        )
+
     # Create a new Attendance record
     attendance_record = Attendance(
         student_id=int(user_id),
@@ -78,6 +102,13 @@ def submit_attendance(
     )
     db.add(attendance_record)
     db.commit()
+
+    try:
+        db.commit()
+    except IntegrityError:
+        db.rollback()
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Duplicate attendance not allowed")
+
     db.refresh(attendance_record)  # Refresh to load any generated fields (e.g., id)
     
     return attendance_record

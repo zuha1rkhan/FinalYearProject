@@ -11,6 +11,9 @@ import random
 from typing import List
 from typing import Generator
 
+from sqlalchemy.exc import IntegrityError
+from fastapi import status
+
 from app.auth import lecturer_required, get_current_user
 
 # Import our DB session dependency
@@ -23,6 +26,9 @@ from app.schemas import AttendanceOut
 from pydantic import BaseModel
 
 router = APIRouter()
+print("Lecturer router loaded")
+
+# FOR TESTING ONLY
 
 
 # router = APIRouter(
@@ -48,15 +54,15 @@ def get_db() -> Generator[Session, None, None]:
     finally:
         db.close()
 
-<<<<<<< HEAD
-@router.post("/generate-code", response_model=LectureCodeOut)
-=======
 
 
 class AttendanceRecordOut(BaseModel):
     id:                 int
     student_full_name:  str
-    lecture_code_id:    int
+    student_id:    int
+    timestamp:          datetime
+
+    class Config:
         orm_mode = True
 
 class ManualIn(BaseModel):
@@ -83,10 +89,29 @@ def manual_add(
     student = db.query(User).filter(User.id == payload.student_id, User.role == "student").first()
     if not student:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Student not found")
+    
+    # Prevent adding the same student twice for this code
+    already = db.query(Attendance).filter(
+        Attendance.student_id == student.id,
+        Attendance.lecture_code_id == code.id
+    ).first()
+    if already:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Attendance already recorded for this student & code"
+        )
+
+
     # record attendance
     rec = Attendance(student_id=student.id, lecture_code_id=code.id)
     db.add(rec)
-    db.commit()
+
+    try:
+        db.commit()
+    except IntegrityError:
+        db.rollback()
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Duplicate attendance not allowed")
+
     db.refresh(rec)
     return ManualOut(
         student_full_name=student.full_name,
@@ -96,7 +121,6 @@ def manual_add(
 
 
 @router.post("/generate-code", dependencies=[Depends(lecturer_required)], response_model=LectureCodeOut)
->>>>>>> eba2700 (Improved Web Design and functionality)
 def generate_attendance_code(
     request: Request,              # Needed to get lecturer's cookie
     db: Session = Depends(get_db)  # Get a database session
@@ -105,6 +129,7 @@ def generate_attendance_code(
     Endpoint for a lecturer to generate a new 6-digit attendance code.
     Steps:
     1. Retrieve the lecturer's ID from the "user_id" cookie.
+    2. Verify that the user is a lecturer.
     3. Generate a random 6-digit code.
     4. Create a LectureCode record with current timestamp and expiry (5 minutes from now).
     5. Save and return the LectureCode.
@@ -130,12 +155,8 @@ def generate_attendance_code(
     
     # Set timestamps: code is created now and expires in 5 minutes
     now = datetime.utcnow()
-<<<<<<< HEAD
-    expires_at = now + timedelta(minutes=5)
-=======
     # expires_at = now + timedelta(minutes=5)
-    expires_at = now + timedelta(minutes=1)
->>>>>>> eba2700 (Improved Web Design and functionality)
+    expires_at = now + timedelta(seconds=20)
     
     # Create a new LectureCode record
     lecture_code = LectureCode(
@@ -143,37 +164,11 @@ def generate_attendance_code(
         created_at=now,
         expires_at=expires_at,
         lecturer_id=lecturer.id
+    )
+    db.add(lecture_code)
+    db.commit()
     db.refresh(lecture_code)
     
-    return lecture_code
-
-@router.get("/records", response_model=List[AttendanceOut])
-def get_attendance_records(
-    request: Request,
-    db: Session = Depends(get_db)
-):
-    user_id = request.cookies.get("user_id")
-    if not user_id:
-        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Not authenticated")
-    
-    lecturer = db.query(User).filter(User.id == int(user_id), User.role == "lecturer").first()
-    if not lecturer:
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not authorized as lecturer")
-    
-    lecture_code = (
-        db.query(LectureCode)
-        .filter(LectureCode.lecturer_id == lecturer.id, LectureCode.expires_at > datetime.utcnow())
-        .order_by(LectureCode.created_at.desc())
-        .first()
-    )
-    
-    if not lecture_code:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="No active attendance code found")
-    
-    records = db.query(Attendance).filter(Attendance.lecture_code_id == lecture_code.id).all()
-    return records
-
-=======
     return {
         "id":           lecture_code.id,
         "code":         lecture_code.code,
@@ -197,7 +192,7 @@ def get_attendance_records(
         db.query(LectureCode)
           .filter(
              LectureCode.lecturer_id == current_user.id,
-             LectureCode.expires_at > now
+            #  LectureCode.expires_at > now
           )
           .order_by(LectureCode.created_at.desc())
           .first()
@@ -216,10 +211,10 @@ def get_attendance_records(
     # build the output
     out = []
     for r in recs:
-        out.append(AttendanceRecordOut(
+        out.append(AttendanceRecordOut(##################
             id                = r.id,
             student_full_name = r.student.full_name,
-            lecture_code_id   = r.lecture_code_id,
+            student_id   = r.student_id,
             timestamp         = r.timestamp
         ))
     return out
@@ -241,4 +236,3 @@ def current_attendance_code(db: Session = Depends(get_db)):
         # no live window → client will hide the countdown
         raise HTTPException(status.HTTP_404_NOT_FOUND, "No active attendance code")
     return code
->>>>>>> eba2700 (Improved Web Design and functionality)
